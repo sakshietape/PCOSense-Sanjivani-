@@ -403,6 +403,7 @@ def admin_view(_: bool = Depends(check_admin)):
     </head>
     <body>
         <h1>PCOS Screener — Response Log</h1>
+        <p><a href="/admin/analytics">📊 Open analytics dashboard</a></p>
         <p class="count">{len(rows)} responses stored</p>
         <table>
             <tr>
@@ -417,4 +418,102 @@ def admin_view(_: bool = Depends(check_admin)):
     </body>
     </html>
     """
+    return HTMLResponse(content=html)
+
+
+# ─────────────────────────────────────────────────────────────────
+# /admin/analytics — aggregate-only dashboard (no names, no codes)
+# ─────────────────────────────────────────────────────────────────
+
+SYMPTOM_LABELS = [
+    ("acne", "Acne"), ("irregular_periods", "Irregular periods"), ("facial_hair_growth", "Facial hair"),
+    ("weight_gain", "Weight gain"), ("bloating", "Bloating"), ("hair_thinning", "Hair thinning"),
+    ("fatigue", "Fatigue"), ("family_history", "Family history"), ("blood_glucose_flag", "Blood sugar concern"),
+]
+
+
+def _bar_rows(items, total, color="#6D28D9"):
+    html = ""
+    for label, count in items:
+        pct = (count / total * 100) if total else 0
+        html += (f'<div class="row"><span class="lbl">{label}</span>'
+                 f'<div class="track"><div class="fill" style="width:{pct:.1f}%;background:{color}"></div></div>'
+                 f'<span class="val">{count} <small>({pct:.0f}%)</small></span></div>')
+    return html or '<p class="muted">No data yet.</p>'
+
+
+@app.get("/admin/analytics", response_class=HTMLResponse)
+def admin_analytics(_: bool = Depends(check_admin)):
+    from collections import Counter
+    from datetime import timedelta
+    with get_db() as conn:
+        if USE_POSTGRES:
+            cur = conn.cursor()
+            cur.execute("SELECT * FROM responses")
+            rows = cur.fetchall()
+        else:
+            rows = conn.execute("SELECT * FROM responses").fetchall()
+
+    total = len(rows)
+    codes = Counter(r["screening_code"] for r in rows if r["screening_code"])
+    unique_people = len(codes)
+    returning = sum(1 for c in codes.values() if c > 1)
+    some = sum(1 for r in rows if r["band"] == "some_indicators")
+    low = total - some
+    lang = Counter(r["language"] for r in rows)
+
+    symptoms = [(label, sum(1 for r in rows if r[key])) for key, label in SYMPTOM_LABELS]
+    symptoms.sort(key=lambda x: -x[1])
+
+    buckets = [("10–12", 10, 12), ("13–14", 13, 14), ("15–16", 15, 16), ("17–18", 17, 18), ("19+", 19, 200)]
+    ages = [(lbl, sum(1 for r in rows if r["age"] is not None and lo <= r["age"] <= hi)) for lbl, lo, hi in buckets]
+
+    today = datetime.now(timezone.utc).date()
+    per_day = Counter((r["timestamp"] or "")[:10] for r in rows)
+    days = [today - timedelta(days=i) for i in range(13, -1, -1)]
+    daily = [(d.strftime("%d %b"), per_day.get(d.isoformat(), 0)) for d in days]
+    max_daily = max([c for _, c in daily] + [1])
+    spark = "".join(
+        f'<div class="col"><div class="colbar" style="height:{c / max_daily * 100:.0f}%"></div>'
+        f'<span class="cnt">{c}</span><span class="day">{d[:2]}</span></div>' for d, c in daily)
+
+    def stat(num, label):
+        return f'<div class="stat"><div class="num">{num}</div><div class="slabel">{label}</div></div>'
+
+    html = f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCOSense — Analytics</title>
+<style>
+ body{{font-family:-apple-system,Segoe UI,sans-serif;background:#f5f3ff;margin:0;padding:24px;color:#2b2850}}
+ h1{{color:#4C1D95;margin:0 0 4px}} .sub{{color:#6b6480;margin:0 0 20px}}
+ a{{color:#6D28D9;font-weight:600}}
+ .stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}}
+ .stat{{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06)}}
+ .num{{font-size:32px;font-weight:700;color:#6D28D9}} .slabel{{color:#6b6480;font-size:13px}}
+ .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}}
+ .card{{background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}}
+ .card h2{{font-size:16px;margin:0 0 12px;color:#4C1D95}}
+ .row{{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}}
+ .lbl{{width:130px;flex:none}} .track{{flex:1;background:#eee8ff;border-radius:8px;height:12px;overflow:hidden}}
+ .fill{{height:100%;border-radius:8px}} .val{{width:80px;text-align:right;flex:none}} small{{color:#6b6480}}
+ .spark{{display:flex;align-items:flex-end;gap:6px;height:150px}}
+ .col{{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}}
+ .colbar{{width:100%;background:#E0489B;border-radius:6px 6px 0 0;min-height:2px}}
+ .cnt{{font-size:11px;margin-top:3px}} .day{{font-size:10px;color:#6b6480}}
+ .muted{{color:#6b6480}} .note{{margin-top:18px;font-size:12px;color:#6b6480}}
+</style></head><body>
+<h1>PCOSense Sanjivani — Analytics</h1>
+<p class="sub">Aggregate numbers only. No names or tracking codes are shown here. · <a href="/admin">Full response log</a></p>
+<div class="stats">
+ {stat(total, "Screenings")}{stat(unique_people, "Tracked people")}{stat(returning, "Returning users")}
+ {stat(f"{(some / total * 100) if total else 0:.0f}%", "Some indicators")}
+</div>
+<div class="grid">
+ <div class="card"><h2>Result bands</h2>{_bar_rows([("Low indicators", low), ("Some indicators", some)], total)}</div>
+ <div class="card"><h2>Language</h2>{_bar_rows([("English", lang.get("en", 0)), ("Marathi", lang.get("mr", 0))], total, "#E0489B")}</div>
+ <div class="card"><h2>Age groups</h2>{_bar_rows(ages, total)}</div>
+ <div class="card"><h2>Most reported symptoms</h2>{_bar_rows(symptoms, total, "#2E9E6B")}</div>
+ <div class="card" style="grid-column:1/-1"><h2>Screenings per day (last 14 days)</h2><div class="spark">{spark}</div></div>
+</div>
+<p class="note">Awareness tool data, self-reported. Not a medical statistic.</p>
+</body></html>"""
     return HTMLResponse(content=html)
