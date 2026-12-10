@@ -366,6 +366,19 @@
       #lang-bar { margin: 0 0 10px; }
     }
 
+
+    /* ── v10: language pills float at the top-right, in line with the title (no empty space above the avatar) ── */
+    header { padding: 22px 22px 50px; }
+    #lang-bar { position: absolute; top: 20px; right: 22px; margin: 0; display: block; z-index: 3; }
+    header h1 { padding-right: 215px; }
+    @media (max-width: 480px) {
+      header { padding: 18px 16px 46px; }
+      #lang-bar { top: 19px; right: 14px; }
+      header h1 { padding-right: 128px; }
+      #lang-toggle button { font-size: 0; padding: 5px 10px; }
+      #lang-toggle button::after { content: attr(data-short); font-size: .7rem; }
+    }
+
     .error-bubble { background: #fff7ed; border: 1.5px solid #fdba74; color: #7c3a00; }
 
     .restart-btn {
@@ -383,9 +396,9 @@
   <header>
     <div id="lang-bar">
       <div id="lang-toggle">
-        <button id="lang-en" class="active" onclick="setLangUI('en')">English</button>
-        <button id="lang-mr" onclick="setLangUI('mr')">मराठी</button>
-        <button id="lang-hi" onclick="setLangUI('hi')">हिन्दी</button>
+        <button id="lang-en" class="active" data-short="EN" onclick="setLangUI('en')">English</button>
+        <button id="lang-mr" data-short="मरा" onclick="setLangUI('mr')">मराठी</button>
+        <button id="lang-hi" data-short="हिं" onclick="setLangUI('hi')">हिन्दी</button>
       </div>
     </div>
     <div class="hrow">
