@@ -280,6 +280,54 @@
     .q-ends { display: flex; justify-content: space-between; font-size: .75rem; color: var(--footer-text); margin-top: -8px; }
     .q-next { width: 100%; margin-top: 4px; }
 
+
+    /* ── v6 look: header, language bar, bubbles, quiz polish ── */
+    header { position: relative; top: auto; display: block; overflow: hidden; padding: 20px 20px 42px;
+      background: linear-gradient(125deg, #7c3aed, #a78bfa 55%, #ec4899); color: #fff; }
+    header::before { content: ""; position: absolute; right: -40px; top: -50px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,.14); }
+    header::after { content: ""; position: absolute; left: -30px; bottom: -60px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,.10); }
+    .hrow { display: flex; gap: 14px; align-items: center; position: relative; z-index: 1; }
+    header .avatar { position: relative; overflow: visible; width: 56px; height: 56px; min-width: 56px; border: 3px solid rgba(255,255,255,.9); box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+    header .avatar img { border-radius: 50%; }
+    header .titles { flex: 1; min-width: 0; }
+    header h1 { font-size: 1.22rem; }
+    header p { font-size: .74rem; line-height: 1.4; margin-top: 3px; opacity: .95; }
+    .wave { position: absolute; left: 0; right: 0; bottom: -1px; height: 24px; background: #fff; border-radius: 24px 24px 0 0; z-index: 1; }
+    #lang-bar { padding: 0 18px; margin-top: 4px; position: relative; z-index: 2; }
+    #lang-bar.hide { display: none; }
+    #lang-toggle { display: flex; background: #f3effd; border-radius: 14px; padding: 4px; gap: 0; }
+    #lang-toggle button { flex: 1; text-align: center; font-size: .84rem; font-weight: 600; padding: 9px 0; border-radius: 11px;
+      color: #6b6480; opacity: 1; background: transparent; border: none; cursor: pointer; font-family: var(--font-body); }
+    #lang-toggle button.active { background: #fff; color: var(--accent-dark); box-shadow: 0 2px 8px rgba(109,40,217,.18); }
+    .bubble-row.bot .bubble:not(.info):not(.result):not(.error-bubble) { background: #fff; border: 1px solid #ece7fb; box-shadow: 0 4px 14px rgba(109,40,217,.08); border-radius: 18px 18px 18px 6px; }
+    .yn-btn.yes { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); box-shadow: 0 4px 12px rgba(109,40,217,.28); }
+    .yn-btn.no { background: #fff; color: var(--accent-dark); border: 2px solid var(--border); box-shadow: none; }
+    .lang-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .lang-tile { border: 2px solid var(--border); border-radius: 18px; padding: 14px 6px; text-align: center; background: #fff; cursor: pointer; font-family: var(--font-body); transition: all .15s; }
+    .lang-tile:hover, .lang-tile:focus-visible { border-color: #a78bfa; background: #faf7ff; box-shadow: 0 6px 16px rgba(139,92,246,.2); outline: none; }
+    .lang-tile:active { transform: scale(.97); }
+    .lang-tile .g { display: block; font-family: var(--font-head), 'Noto Sans Devanagari'; font-size: 1.7rem; font-weight: 700; color: #7c3aed; line-height: 1.3; }
+    .lang-tile .n { display: block; font-size: .78rem; color: #6b6480; margin-top: 2px; font-weight: 600; }
+    .q-progress { display: flex; gap: 5px; }
+    .q-progress i { flex: 1; height: 6px; border-radius: 6px; background: #ece7fb; transition: background .3s; }
+    .q-progress i.d { background: linear-gradient(90deg, #8b5cf6, #ec4899); }
+    .q-bubble { background: #fff; border: 1px solid #ece7fb; box-shadow: 0 4px 14px rgba(109,40,217,.08); }
+    .q-didi { align-items: flex-start; }
+    .q-choice { padding: 18px 10px; }
+    footer { padding: 10px 16px; }
+    .parent-link { margin-top: 0; font-size: .78rem; }
+    @media (max-width: 480px) {
+      header { padding: 16px 16px 38px; }
+      header .avatar { width: 48px; height: 48px; min-width: 48px; }
+      header h1 { font-size: 1.1rem; }
+      header p { font-size: .68rem; }
+      #lang-bar { padding: 0 14px; }
+      #chat { padding: 16px 12px 140px; }
+      #quiz { padding: 14px 14px 24px; }
+      .q-bubble { font-size: 1rem; }
+      .q-didi .av { width: 44px; height: 44px; min-width: 44px; }
+    }
+
     .error-bubble { background: #fff7ed; border: 1.5px solid #fdba74; color: #7c3a00; }
 
     .restart-btn {
@@ -295,27 +343,32 @@
 
 <div id="app-shell">
   <header>
-    <div class="avatar" title="Sanjivani Didi"><img src="doctor_avatar.jpg" alt="Sanjivani Didi" /><span class="dot"></span></div>
-    <div class="titles">
-      <h1>PCOSense Sanjivani</h1>
-      <p id="tagline">with Sanjivani Didi · your friendly PCOS guide</p>
+    <div class="hrow">
+      <div class="avatar"><img src="doctor_avatar.jpg" alt="Friendly doctor avatar" /><span class="dot"></span></div>
+      <div class="titles">
+        <h1>PCOSense Sanjivani</h1>
+        <p id="tagline">An AI-Powered Digital Screening Framework for Early PCOS Risk Detection in Adolescents</p>
+      </div>
     </div>
+    <div class="wave"></div>
+  </header>
+  <div id="lang-bar">
     <div id="lang-toggle">
-      <button id="lang-en" class="active" onclick="setLangUI('en')">EN</button>
+      <button id="lang-en" class="active" onclick="setLangUI('en')">English</button>
       <button id="lang-mr" onclick="setLangUI('mr')">मराठी</button>
       <button id="lang-hi" onclick="setLangUI('hi')">हिन्दी</button>
     </div>
-  </header>
+  </div>
 
   <main id="chat" role="log" aria-live="polite" aria-label="Chat conversation"></main>
   <section id="quiz" class="hidden-screen" aria-live="polite">
+    <div class="q-progress" id="q-progress" aria-hidden="true"></div>
     <div class="q-top"><button class="q-back" id="q-back" onclick="prevQuestion()"></button><span id="q-count"></span></div>
-    <div class="q-progress"><div id="q-bar"></div></div>
     <div class="q-card" id="q-card">
       <div class="q-fact hidden-screen" id="q-fact"></div>
       <div class="q-didi">
-        <div class="av"><img src="doctor_avatar.jpg" alt="Sanjivani Didi" /></div>
-        <div style="flex:1"><div class="who" id="q-who"></div><div class="q-bubble" id="q-text"></div></div>
+        <div class="av"><img src="doctor_avatar.jpg" alt="Guide" /></div>
+        <div class="q-bubble" id="q-text"></div>
       </div>
       <div id="q-controls"></div>
     </div>
@@ -323,8 +376,6 @@
   <div id="tray" class="hidden" role="form" aria-label="Answer input"></div>
 
   <footer>
-    <span id="footer-note">A student-built educational project — not a medical device.</span>
-    <br/>
     <button class="parent-link" id="parent-link-btn" onclick="toggleParentInfo(true)">👪 For Parents &amp; Guardians</button>
   </footer>
 </div>
@@ -388,7 +439,7 @@ const UI = {
     yes: "✅  Yes", no: "🚫  No",
     nameQ: "What should I call you? (first name is totally fine)",
     namePlaceholder: "Type your name...",
-    readyMsg: "I'm Sanjivani Didi, and I'll ask you 12 quick questions, one at a time. There are no right or wrong answers — just tap or slide to what feels true for you. Ready?",
+    readyMsg: "I'll ask you 12 quick questions, one at a time. There are no right or wrong answers — just tap or slide to what feels true for you. Ready?",
     thinking: "Thanks for answering! Just a moment while I look at your responses… 🔍",
     closing: "Whatever your result, the most important thing is that you're paying attention to your body — that's really great. 🌷<br/><br/>If anything is worrying you, please reach out to a parent, guardian, school nurse, or doctor.",
     restart: "Start over 🔄",
@@ -414,9 +465,7 @@ const UI = {
     qOf: (i, n) => `Question ${i} of ${n}`,
     back: "← Back", next: "Next →",
     beforeStart: "Before we start —", parentOk: "Got it", friendWord: "friend", skipped: "(skipped)",
-    tagline: "with Sanjivani Didi · your friendly PCOS guide", who: "Sanjivani Didi",
-    footerNote: "A student-built educational project — not a medical device.", parentLink: "👪 For Parents & Guardians",
-    didiHello: "Hi! I'm <strong>Sanjivani Didi</strong> 💜 your friendly guide.",
+    parentLink: "👪 For Parents & Guardians",
   },
   mr: {
     letsGo: "चला सुरू करूया 💙",
@@ -446,7 +495,7 @@ const UI = {
     yes: "✅  हो", no: "🚫  नाही",
     nameQ: "मी तुम्हाला काय म्हणून हाक मारू? (फक्त पहिले नाव पुरेसे आहे)",
     namePlaceholder: "तुमचे नाव टाका...",
-    readyMsg: "मी संजीवनी दीदी आहे. मी तुम्हाला एकेक करून १२ छोटे प्रश्न विचारेन. कोणतेही उत्तर बरोबर किंवा चूक नसते — जे तुम्हाला खरे वाटते त्यावर टॅप करा किंवा स्लाइड करा. तयार?",
+    readyMsg: "मी तुम्हाला एकेक करून १२ छोटे प्रश्न विचारेन. कोणतेही उत्तर बरोबर किंवा चूक नसते — जे तुम्हाला खरे वाटते त्यावर टॅप करा किंवा स्लाइड करा. तयार?",
     thinking: "उत्तरांसाठी धन्यवाद! तुमची उत्तरे तपासत आहे… 🔍",
     closing: "तुमचा निकाल काहीही असो, सर्वात महत्त्वाची गोष्ट म्हणजे तुम्ही तुमच्या शरीराकडे लक्ष देत आहात — हे खूप छान आहे. 🌷<br/><br/>काही काळजी वाटत असल्यास, कृपया पालक, शाळेतील परिचारिका किंवा डॉक्टरांशी संपर्क साधा.",
     restart: "पुन्हा सुरू करा 🔄",
@@ -472,9 +521,7 @@ const UI = {
     qOf: (i, n) => `प्रश्न ${i} / ${n}`,
     back: "← मागे", next: "पुढे →",
     beforeStart: "सुरुवात करण्यापूर्वी —", parentOk: "समजले", friendWord: "मैत्रिणी", skipped: "(वगळले)",
-    tagline: "संजीवनी दीदीसोबत · तुमची PCOS जागरूकता सोबती", who: "संजीवनी दीदी",
-    footerNote: "विद्यार्थ्यांनी बनवलेला शैक्षणिक प्रकल्प — वैद्यकीय साधन नाही.", parentLink: "👪 पालक आणि संरक्षकांसाठी",
-    didiHello: "नमस्कार! मी <strong>संजीवनी दीदी</strong> 💜 तुमची मैत्रीपूर्ण मार्गदर्शक.",
+    parentLink: "👪 पालक आणि संरक्षकांसाठी",
   }
 };
 
@@ -507,7 +554,7 @@ UI.hi = {
     yes: "✅  हाँ", no: "🚫  नहीं",
     nameQ: "मैं आपको क्या कहकर बुलाऊँ? (सिर्फ़ पहला नाम भी चलेगा)",
     namePlaceholder: "अपना नाम लिखें...",
-    readyMsg: "मैं संजीवनी दीदी हूँ। मैं आपसे एक-एक करके 12 छोटे सवाल पूछूँगी। कोई जवाब सही या गलत नहीं होता — जो आपको सच लगे, बस उसे टैप करें या स्लाइड करें। तैयार हैं?",
+    readyMsg: "मैं आपसे एक-एक करके 12 छोटे सवाल पूछूँगी। कोई जवाब सही या गलत नहीं होता — जो आपको सच लगे, बस उसे टैप करें या स्लाइड करें। तैयार हैं?",
     thinking: "जवाब देने के लिए धन्यवाद! बस एक पल, मैं आपके जवाब देख रही हूँ… 🔍",
     closing: "नतीजा चाहे जो हो, सबसे ज़रूरी बात यह है कि आप अपने शरीर पर ध्यान दे रही हैं — यह बहुत अच्छी बात है। 🌷<br/><br/>अगर कोई बात परेशान कर रही हो, तो कृपया माता-पिता, अभिभावक, स्कूल नर्स या डॉक्टर से बात करें।",
     restart: "फिर से शुरू करें 🔄",
@@ -533,9 +580,7 @@ UI.hi = {
     qOf: (i, n) => `सवाल ${i} / ${n}`,
     back: "← वापस", next: "आगे →",
     beforeStart: "शुरू करने से पहले —", parentOk: "समझ गई", friendWord: "सखी", skipped: "(छोड़ा)",
-    tagline: "संजीवनी दीदी के साथ · आपकी PCOS जागरूकता साथी", who: "संजीवनी दीदी",
-    footerNote: "एक विद्यार्थी द्वारा बनाया गया शैक्षणिक प्रोजेक्ट — चिकित्सा उपकरण नहीं।", parentLink: "👪 माता-पिता और अभिभावकों के लिए",
-    didiHello: "नमस्ते! मैं <strong>संजीवनी दीदी</strong> हूँ 💜 आपकी दोस्ताना गाइड।",
+    parentLink: "👪 माता-पिता और अभिभावकों के लिए",
 };
 
 const HI_STEPS = {
@@ -696,8 +741,6 @@ function setLangUI(lang) {
   currentLang = lang;
   ["en", "mr", "hi"].forEach(l => document.getElementById("lang-" + l).classList.toggle("active", lang === l));
   document.documentElement.lang = lang;
-  document.getElementById("tagline").textContent = UI[lang].tagline;
-  document.getElementById("footer-note").textContent = UI[lang].footerNote;
   document.getElementById("parent-link-btn").textContent = UI[lang].parentLink;
   if (quizActive) renderQuestion();
 }
@@ -721,7 +764,6 @@ function toggleParentInfo(open) {
    Boot sequence: familiarity gate → (optional brief) → name → flow
    ═══════════════════════════════════════════════════════════════ */
 async function boot() {
-  addBubble(UI[currentLang].didiHello);
   showTyping();
   try {
     const res = await fetch(`${API_BASE}/disclaimer?lang=${currentLang}`);
@@ -1021,7 +1063,7 @@ function showReadyMessage() {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   One-question-per-screen quiz (Sanjivani Didi)
+   One-question-per-screen quiz
    ═══════════════════════════════════════════════════════════════ */
 const quizEl = document.getElementById("quiz");
 const NUM_DEFAULT = { age: 15, years_since_menarche: 2, bmi: 22 };
@@ -1030,6 +1072,7 @@ function startQuiz() {
   quizActive = true; currentStep = 0;
   clearTray();
   chat.classList.add("hidden-screen");
+  document.getElementById("lang-bar").classList.add("hide");
   quizEl.classList.remove("hidden-screen");
   renderQuestion();
 }
@@ -1037,6 +1080,7 @@ function startQuiz() {
 function endQuiz() {
   quizActive = false;
   quizEl.classList.add("hidden-screen");
+  document.getElementById("lang-bar").classList.remove("hide");
   chat.classList.remove("hidden-screen");
   submitToAPI();
 }
@@ -1044,10 +1088,11 @@ function endQuiz() {
 function renderQuestion() {
   const step = STEPS[currentStep], t = UI[currentLang];
   document.getElementById("q-count").textContent = t.qOf(currentStep + 1, STEPS.length);
-  document.getElementById("q-bar").style.width = ((currentStep + 1) / STEPS.length * 100) + "%";
+  const prog = document.getElementById("q-progress");
+  if (prog.children.length !== STEPS.length) prog.innerHTML = STEPS.map(() => "<i></i>").join("");
+  [...prog.children].forEach((el, i) => el.classList.toggle("d", i <= currentStep));
   const back = document.getElementById("q-back");
   back.textContent = t.back; back.style.visibility = currentStep === 0 ? "hidden" : "visible";
-  document.getElementById("q-who").textContent = t.who;
   const fact = document.getElementById("q-fact");
   if (step.intro) { fact.innerHTML = pick(step.intro); fact.classList.remove("hidden-screen"); }
   else fact.classList.add("hidden-screen");
@@ -1061,11 +1106,12 @@ function renderQuestion() {
     [[true, t.tapYes], [false, t.tapNo]].forEach(([val, label]) => {
       const b = document.createElement("button");
       b.className = "q-choice" + (prev === val ? " sel" : "");
-      b.textContent = label;
+      b.textContent = (prev === val ? "✓ " : "") + label;
+      b.dataset.label = label;
       b.onclick = () => {
         answers[step.key] = val;
-        box.querySelectorAll(".q-choice").forEach(x => x.classList.remove("sel"));
-        b.classList.add("sel");
+        box.querySelectorAll(".q-choice").forEach(x => { x.classList.remove("sel"); x.textContent = x.dataset.label; });
+        b.classList.add("sel"); b.textContent = "✓ " + label;
         setTimeout(nextQuestion, 240);
       };
       box.appendChild(b);
@@ -1279,7 +1325,7 @@ function openSummary() {
 function restartApp() {
   currentStep = -1; answers = {}; userName = "Friend"; trackingCode = null; prevSnapshot = null;
   chat.innerHTML = ""; clearTray();
-  quizActive = false; quizEl.classList.add("hidden-screen"); chat.classList.remove("hidden-screen");
+  quizActive = false; quizEl.classList.add("hidden-screen"); chat.classList.remove("hidden-screen"); document.getElementById("lang-bar").classList.remove("hide");
   boot();
 }
 
@@ -1289,15 +1335,16 @@ function restartApp() {
 function chooseLangAndStart() {
   addBubble("Hi! / नमस्कार! / नमस्ते! 👋<br/>Please choose your language · कृपया तुमची भाषा निवडा · कृपया अपनी भाषा चुनें");
   tray.innerHTML = ""; tray.classList.remove("hidden");
-  const row = document.createElement("div");
-  row.className = "yn-row";
-  [["en", "English", "yes"], ["mr", "मराठी", "no"], ["hi", "हिन्दी", "alt"]].forEach(([code, label, cls]) => {
+  const grid = document.createElement("div");
+  grid.className = "lang-tiles";
+  [["en", "A", "English"], ["mr", "अ", "मराठी"], ["hi", "हि", "हिन्दी"]].forEach(([code, glyph, label]) => {
     const b = document.createElement("button");
-    b.className = "yn-btn " + cls; b.textContent = label;
+    b.className = "lang-tile";
+    b.innerHTML = `<span class="g">${glyph}</span><span class="n">${label}</span>`;
     b.onclick = () => { setLangUI(code); clearTray(); addUserBubble(label); boot(); };
-    row.appendChild(b);
+    grid.appendChild(b);
   });
-  tray.appendChild(row);
+  tray.appendChild(grid);
 }
 
 chooseLangAndStart();
