@@ -328,6 +328,44 @@
       .q-didi .av { width: 44px; height: 44px; min-width: 44px; }
     }
 
+
+    /* ── v7: taller header with compact language pills, simple language buttons, footer note ── */
+    header { padding: 26px 22px 50px; }
+    header .avatar { width: 62px; height: 62px; min-width: 62px; }
+    header h1 { font-size: 1.32rem; }
+    header p { font-size: .78rem; margin-top: 4px; }
+    #lang-bar { padding: 0; margin: 16px 0 0; position: relative; z-index: 2; }
+    #lang-toggle { display: inline-flex; background: rgba(255,255,255,.22); border-radius: 18px; padding: 3px; gap: 2px; }
+    #lang-toggle button { flex: none; font-size: .72rem; font-weight: 600; padding: 5px 13px; border-radius: 15px; color: #fff; background: transparent; }
+    #lang-toggle button.active { background: #fff; color: var(--accent-dark); box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+    .lang-btns { display: flex; gap: 10px; }
+    .lang-btn { flex: 1; padding: 13px 6px; border: 1.5px solid var(--border); border-radius: 14px; background: #fff; color: var(--accent-dark);
+      font-size: 1rem; font-weight: 600; font-family: var(--font-body); cursor: pointer; transition: background .15s, border-color .15s; }
+    .lang-btn:hover, .lang-btn:focus-visible { background: #faf7ff; border-color: #a78bfa; outline: none; }
+    .lang-btn:active { transform: scale(.97); }
+    footer { padding: 10px 18px 12px; }
+    #footer-note { font-size: .7rem; line-height: 1.5; color: var(--footer-text); margin-bottom: 4px; }
+    @media (max-width: 480px) {
+      header { padding: 20px 16px 46px; }
+      header .avatar { width: 54px; height: 54px; min-width: 54px; }
+      header h1 { font-size: 1.18rem; }
+      header p { font-size: .72rem; }
+      #lang-bar { margin-top: 14px; }
+      footer { padding: 9px 14px 11px; }
+      #footer-note { font-size: .66rem; }
+    }
+
+
+    /* ── v9: language pills at top-right of header ── */
+    header { padding: 16px 22px 50px; }
+    #lang-bar { margin: 0 0 12px; display: flex; justify-content: flex-end; }
+    #lang-toggle button:focus { outline: none; }
+    #lang-toggle button:focus-visible { outline: 2px solid rgba(255,255,255,.95); outline-offset: 1px; }
+    @media (max-width: 480px) {
+      header { padding: 14px 16px 46px; }
+      #lang-bar { margin: 0 0 10px; }
+    }
+
     .error-bubble { background: #fff7ed; border: 1.5px solid #fdba74; color: #7c3a00; }
 
     .restart-btn {
@@ -343,6 +381,13 @@
 
 <div id="app-shell">
   <header>
+    <div id="lang-bar">
+      <div id="lang-toggle">
+        <button id="lang-en" class="active" onclick="setLangUI('en')">English</button>
+        <button id="lang-mr" onclick="setLangUI('mr')">मराठी</button>
+        <button id="lang-hi" onclick="setLangUI('hi')">हिन्दी</button>
+      </div>
+    </div>
     <div class="hrow">
       <div class="avatar"><img src="doctor_avatar.jpg" alt="Friendly doctor avatar" /><span class="dot"></span></div>
       <div class="titles">
@@ -352,13 +397,6 @@
     </div>
     <div class="wave"></div>
   </header>
-  <div id="lang-bar">
-    <div id="lang-toggle">
-      <button id="lang-en" class="active" onclick="setLangUI('en')">English</button>
-      <button id="lang-mr" onclick="setLangUI('mr')">मराठी</button>
-      <button id="lang-hi" onclick="setLangUI('hi')">हिन्दी</button>
-    </div>
-  </div>
 
   <main id="chat" role="log" aria-live="polite" aria-label="Chat conversation"></main>
   <section id="quiz" class="hidden-screen" aria-live="polite">
@@ -376,6 +414,7 @@
   <div id="tray" class="hidden" role="form" aria-label="Answer input"></div>
 
   <footer>
+    <p id="footer-note">PCOSense Sanjivani doesn't replace a doctor's advice. Responses are saved only with consent and kept private.</p>
     <button class="parent-link" id="parent-link-btn" onclick="toggleParentInfo(true)">👪 For Parents &amp; Guardians</button>
   </footer>
 </div>
@@ -393,7 +432,7 @@
 /* ═══════════════════════════════════════════════════════════════
    Configuration
    ═══════════════════════════════════════════════════════════════ */
-const API_BASE = "https://pcosense-sanjivani-api.onrender.com"; // ← change to your deployed backend URL
+const API_BASE = "http://127.0.0.1:8000"; // ← change to your deployed backend URL
 
 let currentLang = "en"; // "en" | "mr" | "hi"
 let quizActive = false;
@@ -466,6 +505,7 @@ const UI = {
     back: "← Back", next: "Next →",
     beforeStart: "Before we start —", parentOk: "Got it", friendWord: "friend", skipped: "(skipped)",
     parentLink: "👪 For Parents & Guardians",
+    footerNote: "PCOSense Sanjivani doesn't replace a doctor's advice. Responses are saved only with consent and kept private.",
   },
   mr: {
     letsGo: "चला सुरू करूया 💙",
@@ -522,6 +562,7 @@ const UI = {
     back: "← मागे", next: "पुढे →",
     beforeStart: "सुरुवात करण्यापूर्वी —", parentOk: "समजले", friendWord: "मैत्रिणी", skipped: "(वगळले)",
     parentLink: "👪 पालक आणि संरक्षकांसाठी",
+    footerNote: "PCOSense Sanjivani डॉक्टरांच्या सल्ल्याची जागा घेत नाही. उत्तरे फक्त संमतीने जतन केली जातात आणि खाजगी ठेवली जातात.",
   }
 };
 
@@ -581,6 +622,7 @@ UI.hi = {
     back: "← वापस", next: "आगे →",
     beforeStart: "शुरू करने से पहले —", parentOk: "समझ गई", friendWord: "सखी", skipped: "(छोड़ा)",
     parentLink: "👪 माता-पिता और अभिभावकों के लिए",
+    footerNote: "PCOSense Sanjivani डॉक्टर की सलाह की जगह नहीं लेता। जवाब केवल सहमति से सहेजे जाते हैं और निजी रखे जाते हैं।",
 };
 
 const HI_STEPS = {
@@ -742,6 +784,7 @@ function setLangUI(lang) {
   ["en", "mr", "hi"].forEach(l => document.getElementById("lang-" + l).classList.toggle("active", lang === l));
   document.documentElement.lang = lang;
   document.getElementById("parent-link-btn").textContent = UI[lang].parentLink;
+  document.getElementById("footer-note").textContent = UI[lang].footerNote;
   if (quizActive) renderQuestion();
 }
 
@@ -1335,16 +1378,15 @@ function restartApp() {
 function chooseLangAndStart() {
   addBubble("Hi! / नमस्कार! / नमस्ते! 👋<br/>Please choose your language · कृपया तुमची भाषा निवडा · कृपया अपनी भाषा चुनें");
   tray.innerHTML = ""; tray.classList.remove("hidden");
-  const grid = document.createElement("div");
-  grid.className = "lang-tiles";
-  [["en", "A", "English"], ["mr", "अ", "मराठी"], ["hi", "हि", "हिन्दी"]].forEach(([code, glyph, label]) => {
+  const row = document.createElement("div");
+  row.className = "lang-btns";
+  [["en", "English"], ["mr", "मराठी"], ["hi", "हिन्दी"]].forEach(([code, label]) => {
     const b = document.createElement("button");
-    b.className = "lang-tile";
-    b.innerHTML = `<span class="g">${glyph}</span><span class="n">${label}</span>`;
+    b.className = "lang-btn"; b.textContent = label;
     b.onclick = () => { setLangUI(code); clearTray(); addUserBubble(label); boot(); };
-    grid.appendChild(b);
+    row.appendChild(b);
   });
-  tray.appendChild(grid);
+  tray.appendChild(row);
 }
 
 chooseLangAndStart();
