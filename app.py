@@ -161,6 +161,33 @@ TEXT = {
             "जेणेकरून ते व्यवस्थित तपासणी करू शकतील."
         ),
     },
+
+    "hi": {
+        "disclaimer": (
+            "यह टूल आपके शरीर को बेहतर समझने के लिए आम लक्षणों पर नज़र डालता है — "
+            "यह PCOS या किसी भी चिकित्सा स्थिति का निदान नहीं करता। इनमें से कई लक्षण "
+            "(जैसे अनियमित पीरियड्स) किशोरियों के लिए बिल्कुल सामान्य हो सकते हैं, "
+            "खासकर पहले पीरियड के बाद के पहले एक-दो सालों में। सही जाँच करके "
+            "केवल डॉक्टर ही असली स्थिति बता सकते हैं।"
+        ),
+        "pcos_info": (
+            "PCOS (पॉलिसिस्टिक ओवरी सिंड्रोम) एक आम हार्मोनल स्थिति है। इससे अनियमित "
+            "पीरियड्स, मुहांसे, ज़्यादा बाल उगना और वज़न में बदलाव हो सकते हैं। यह कई "
+            "किशोरियों और वयस्क महिलाओं में पाई जाती है और पहचान होने के बाद इसे आसानी से "
+            "संभाला जा सकता है — डॉक्टर सरल जाँचों से इसकी पुष्टि कर सकते हैं। इनमें से कुछ "
+            "लक्षण होने का मतलब PCOS होना नहीं है; और भी कई कारणों से ये लक्षण हो सकते हैं।"
+        ),
+        "low_indicators": (
+            "आपके जवाबों में फ़िलहाल PCOS से जुड़े ज़्यादा आम लक्षण नहीं दिखते। अगर कुछ "
+            "बदले या चिंता हो, तो डॉक्टर या किसी भरोसेमंद बड़े से बात करना हमेशा ठीक है।"
+        ),
+        "some_indicators": (
+            "आपके कुछ जवाब उन लक्षणों से मिलते हैं जो कभी-कभी PCOS में देखे जाते हैं। यह "
+            "आम बात है और इसका मतलब यह नहीं कि आपको PCOS है — इन लक्षणों के कई कारण हो सकते "
+            "हैं। इसे माता-पिता/अभिभावक और डॉक्टर को बताना अच्छा रहेगा, ताकि वे ठीक से जाँच "
+            "कर सकें।"
+        ),
+    },
 }
 
 
@@ -199,27 +226,35 @@ class ScreeningInput(BaseModel):
     screening_code: str | None = None
 
 
-def explain(data: ScreeningInput, irregular_counts: bool) -> str:
+REASONS = {
+    "en": {"irregular": "irregular periods", "facial": "increased facial hair", "hair": "hair thinning",
+           "weight": "weight changes", "acne": "acne", "bloat": "bloating", "fatigue": "fatigue",
+           "family": "family history of PCOS", "glucose": "blood sugar concerns mentioned by a doctor",
+           "none": "no strongly weighted symptoms"},
+    "mr": {"irregular": "अनियमित मासिक पाळी", "facial": "चेहऱ्यावर जास्त केस", "hair": "केस पातळ होणे",
+           "weight": "वजनातील बदल", "acne": "मुरुमे", "bloat": "पोट फुगणे", "fatigue": "थकवा",
+           "family": "कुटुंबात PCOS", "glucose": "डॉक्टरांनी सांगितलेली रक्तातील साखरेची चिंता",
+           "none": "विशेष प्रभावी लक्षणे नाहीत"},
+    "hi": {"irregular": "अनियमित पीरियड्स", "facial": "चेहरे पर ज़्यादा बाल", "hair": "बाल पतले होना",
+           "weight": "वज़न में बदलाव", "acne": "मुहांसे", "bloat": "पेट फूलना", "fatigue": "थकान",
+           "family": "परिवार में PCOS", "glucose": "डॉक्टर द्वारा बताई गई ब्लड शुगर की चिंता",
+           "none": "कोई खास प्रभावी लक्षण नहीं"},
+}
+
+
+def explain(data: ScreeningInput, irregular_counts: bool, lang: str = "en") -> str:
+    R = REASONS.get(lang, REASONS["en"])
     reasons = []
-    if irregular_counts:
-        reasons.append("irregular periods")
-    if data.facial_hair_growth:
-        reasons.append("increased facial hair")
-    if data.hair_thinning:
-        reasons.append("hair thinning")
-    if data.weight_gain:
-        reasons.append("weight changes")
-    if data.acne:
-        reasons.append("acne")
-    if data.bloating:
-        reasons.append("bloating")
-    if data.fatigue:
-        reasons.append("fatigue")
-    if data.family_history:
-        reasons.append("family history of PCOS")
-    if data.blood_glucose_flag:
-        reasons.append("blood sugar concerns mentioned by a doctor")
-    return ", ".join(reasons) if reasons else "no strongly weighted symptoms"
+    if irregular_counts: reasons.append(R["irregular"])
+    if data.facial_hair_growth: reasons.append(R["facial"])
+    if data.hair_thinning: reasons.append(R["hair"])
+    if data.weight_gain: reasons.append(R["weight"])
+    if data.acne: reasons.append(R["acne"])
+    if data.bloating: reasons.append(R["bloat"])
+    if data.fatigue: reasons.append(R["fatigue"])
+    if data.family_history: reasons.append(R["family"])
+    if data.blood_glucose_flag: reasons.append(R["glucose"])
+    return ", ".join(reasons) if reasons else R["none"]
 
 
 @app.post("/screen")
@@ -298,7 +333,7 @@ def screen(data: ScreeningInput):
     return {
         "band": band,
         "message": message,
-        "why": explain(data, irregular_counts),
+        "why": explain(data, irregular_counts, lang),
         "screening_code": code,
     }
 
@@ -430,22 +465,49 @@ SYMPTOM_LABELS = [
     ("weight_gain", "Weight gain"), ("bloating", "Bloating"), ("hair_thinning", "Hair thinning"),
     ("fatigue", "Fatigue"), ("family_history", "Family history"), ("blood_glucose_flag", "Blood sugar concern"),
 ]
+PALETTE = ["#7C3AED", "#EC4899", "#10B981", "#F59E0B", "#3B82F6"]
 
 
-def _bar_rows(items, total, color="#6D28D9"):
+def _pct(n, d):
+    return (n / d * 100) if d else 0.0
+
+
+def _bars(items, total, color):
     html = ""
     for label, count in items:
-        pct = (count / total * 100) if total else 0
+        pct = _pct(count, total)
         html += (f'<div class="row"><span class="lbl">{label}</span>'
                  f'<div class="track"><div class="fill" style="width:{pct:.1f}%;background:{color}"></div></div>'
-                 f'<span class="val">{count} <small>({pct:.0f}%)</small></span></div>')
+                 f'<span class="val">{count}<small> · {pct:.0f}%</small></span></div>')
     return html or '<p class="muted">No data yet.</p>'
+
+
+def _donut(items, total, colors):
+    if not total:
+        return '<p class="muted">No data yet.</p>'
+    stops, acc = [], 0.0
+    for (_, c), col in zip(items, colors):
+        share = _pct(c, total)
+        stops.append(f"{col} {acc:.2f}% {acc + share:.2f}%")
+        acc += share
+    legend = "".join(
+        f'<div class="lg"><i style="background:{col}"></i>{lbl}<b>{c}</b><small>{_pct(c, total):.0f}%</small></div>'
+        for (lbl, c), col in zip(items, colors))
+    return (f'<div class="donutwrap"><div class="donut" style="background:conic-gradient({", ".join(stops)})">'
+            f'<div class="hole"><b>{total}</b><small>total</small></div></div><div class="legend">{legend}</div></div>')
+
+
+def _columns(items, total, color):
+    mx = max([c for _, c in items] + [1])
+    cols = "".join(
+        f'<div class="col"><span class="cv">{c}</span><div class="cb" style="height:{c / mx * 100:.0f}%;background:{color}"></div>'
+        f'<span class="cl">{lbl}</span></div>' for lbl, c in items)
+    return f'<div class="cols">{cols}</div>'
 
 
 @app.get("/admin/analytics", response_class=HTMLResponse)
 def admin_analytics(_: bool = Depends(check_admin)):
-    from collections import Counter
-    from datetime import timedelta
+    from collections import Counter, defaultdict
     with get_db() as conn:
         if USE_POSTGRES:
             cur = conn.cursor()
@@ -453,67 +515,145 @@ def admin_analytics(_: bool = Depends(check_admin)):
             rows = cur.fetchall()
         else:
             rows = conn.execute("SELECT * FROM responses").fetchall()
+    rows = sorted(rows, key=lambda r: r["timestamp"] or "")
 
     total = len(rows)
-    codes = Counter(r["screening_code"] for r in rows if r["screening_code"])
-    unique_people = len(codes)
-    returning = sum(1 for c in codes.values() if c > 1)
-    some = sum(1 for r in rows if r["band"] == "some_indicators")
-    low = total - some
-    lang = Counter(r["language"] for r in rows)
+    some_rows = [r for r in rows if r["band"] == "some_indicators"]
+    some, low = len(some_rows), total - len(some_rows)
+    consented = sum(1 for r in rows if r["consent_given"])
 
-    symptoms = [(label, sum(1 for r in rows if r[key])) for key, label in SYMPTOM_LABELS]
-    symptoms.sort(key=lambda x: -x[1])
+    # people (by tracking code) and returning-user progress
+    by_code = defaultdict(list)
+    for r in rows:
+        if r["screening_code"]:
+            by_code[r["screening_code"]].append(r)
+    people = len(by_code)
+    returning = [v for v in by_code.values() if len(v) > 1]
+    better = same = more = 0
+    for v in returning:
+        first, last = v[0]["band"], v[-1]["band"]
+        if first == last: same += 1
+        elif first == "some_indicators": better += 1
+        else: more += 1
+
+    ages = [r["age"] for r in rows if r["age"] is not None]
+    bmis = [r["bmi"] for r in rows if r["bmi"] is not None]
+    avg_age = sum(ages) / len(ages) if ages else 0
+    avg_bmi = sum(bmis) / len(bmis) if bmis else 0
+
+    lang = Counter(r["language"] for r in rows)
+    lang_items = [("English", lang.get("en", 0)), ("मराठी", lang.get("mr", 0)), ("हिन्दी", lang.get("hi", 0))]
 
     buckets = [("10–12", 10, 12), ("13–14", 13, 14), ("15–16", 15, 16), ("17–18", 17, 18), ("19+", 19, 200)]
-    ages = [(lbl, sum(1 for r in rows if r["age"] is not None and lo <= r["age"] <= hi)) for lbl, lo, hi in buckets]
+    age_items = [(l, sum(1 for a in ages if lo <= a <= hi)) for l, lo, hi in buckets]
 
-    today = datetime.now(timezone.utc).date()
-    per_day = Counter((r["timestamp"] or "")[:10] for r in rows)
-    days = [today - timedelta(days=i) for i in range(13, -1, -1)]
-    daily = [(d.strftime("%d %b"), per_day.get(d.isoformat(), 0)) for d in days]
-    max_daily = max([c for _, c in daily] + [1])
-    spark = "".join(
-        f'<div class="col"><div class="colbar" style="height:{c / max_daily * 100:.0f}%"></div>'
-        f'<span class="cnt">{c}</span><span class="day">{d[:2]}</span></div>' for d, c in daily)
+    ys = [r["years_since_menarche"] for r in rows if r["years_since_menarche"] is not None]
+    ys_items = [("Under 2 yrs", sum(1 for y in ys if y < 2)), ("2–4 yrs", sum(1 for y in ys if 2 <= y <= 4)),
+                ("5+ yrs", sum(1 for y in ys if y >= 5))]
 
-    def stat(num, label):
-        return f'<div class="stat"><div class="num">{num}</div><div class="slabel">{label}</div></div>'
+    def n_sym(r):
+        return sum(1 for k, _ in SYMPTOM_LABELS if r[k])
+    counts = Counter(min(n_sym(r), 5) for r in rows)
+    sym_count_items = [("0", counts[0]), ("1–2", counts[1] + counts[2]), ("3–4", counts[3] + counts[4]), ("5+", counts[5])]
+
+    # symptom prevalence overall vs among "some indicators"
+    prev = []
+    for key, label in SYMPTOM_LABELS:
+        a = sum(1 for r in rows if r[key])
+        b = sum(1 for r in some_rows if r[key])
+        prev.append((label, a, b))
+    prev.sort(key=lambda x: -x[1])
+    prev_html = ""
+    for label, a, b in prev:
+        pa, pb = _pct(a, total), _pct(b, some)
+        prev_html += (f'<div class="row2"><span class="lbl">{label}</span><div class="pair">'
+                      f'<div class="track"><div class="fill" style="width:{pa:.1f}%;background:#7C3AED"></div></div>'
+                      f'<div class="track"><div class="fill" style="width:{pb:.1f}%;background:#EC4899"></div></div></div>'
+                      f'<span class="val">{pa:.0f}%<small> / {pb:.0f}%</small></span></div>')
+    prev_html = prev_html or '<p class="muted">No data yet.</p>'
+
+    # auto insights
+    insights = []
+    if total:
+        top = prev[0]
+        insights.append(f"<b>{top[0]}</b> is the most reported symptom ({_pct(top[1], total):.0f}% of screenings).")
+        insights.append(f"<b>{_pct(some, total):.0f}%</b> of screenings showed <i>some indicators</i>; the rest showed low indicators.")
+        if some:
+            diff = max(prev, key=lambda x: _pct(x[2], some) - _pct(x[1], total))
+            insights.append(f"Among flagged screenings, <b>{diff[0]}</b> stands out most compared with everyone else.")
+        if people:
+            insights.append(f"<b>{len(returning)}</b> of {people} tracked people came back for another screening ({_pct(len(returning), people):.0f}%).")
+        top_lang = max(lang_items, key=lambda x: x[1])
+        if top_lang[1]:
+            insights.append(f"Most popular language: <b>{top_lang[0]}</b> ({_pct(top_lang[1], total):.0f}%).")
+    insights_html = "".join(f"<li>{t}</li>" for t in insights) or "<li>No screenings yet — insights will appear here.</li>"
+
+    def stat(icon, num, label, sub=""):
+        return (f'<div class="stat"><div class="ic">{icon}</div><div><div class="num">{num}</div>'
+                f'<div class="slabel">{label}</div><div class="ssub">{sub}</div></div></div>')
 
     html = f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PCOSense — Analytics</title>
 <style>
- body{{font-family:-apple-system,Segoe UI,sans-serif;background:#f5f3ff;margin:0;padding:24px;color:#2b2850}}
- h1{{color:#4C1D95;margin:0 0 4px}} .sub{{color:#6b6480;margin:0 0 20px}}
- a{{color:#6D28D9;font-weight:600}}
- .stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}}
- .stat{{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06)}}
- .num{{font-size:32px;font-weight:700;color:#6D28D9}} .slabel{{color:#6b6480;font-size:13px}}
- .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}}
- .card{{background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}}
- .card h2{{font-size:16px;margin:0 0 12px;color:#4C1D95}}
- .row{{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}}
- .lbl{{width:130px;flex:none}} .track{{flex:1;background:#eee8ff;border-radius:8px;height:12px;overflow:hidden}}
- .fill{{height:100%;border-radius:8px}} .val{{width:80px;text-align:right;flex:none}} small{{color:#6b6480}}
- .spark{{display:flex;align-items:flex-end;gap:6px;height:150px}}
- .col{{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}}
- .colbar{{width:100%;background:#E0489B;border-radius:6px 6px 0 0;min-height:2px}}
- .cnt{{font-size:11px;margin-top:3px}} .day{{font-size:10px;color:#6b6480}}
- .muted{{color:#6b6480}} .note{{margin-top:18px;font-size:12px;color:#6b6480}}
+ *{{box-sizing:border-box}}
+ body{{font-family:-apple-system,Segoe UI,Roboto,"Noto Sans Devanagari",sans-serif;background:linear-gradient(160deg,#fdf2f8,#eef2ff);margin:0;color:#2b2850;min-height:100vh}}
+ .hero{{background:linear-gradient(120deg,#7C3AED,#a78bfa 55%,#EC4899);color:#fff;padding:26px 24px 70px}}
+ .hero h1{{margin:0;font-size:26px}} .hero p{{margin:6px 0 0;opacity:.92;font-size:14px}}
+ .hero a{{color:#fff;font-weight:600}}
+ .wrap{{max-width:1100px;margin:-48px auto 40px;padding:0 18px}}
+ .stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}}
+ .stat{{background:#fff;border-radius:18px;padding:16px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 20px rgba(109,40,217,.10)}}
+ .ic{{width:46px;height:46px;border-radius:14px;background:#f3eeff;display:grid;place-items:center;font-size:22px;flex:none}}
+ .num{{font-size:28px;font-weight:700;color:#6D28D9;line-height:1}} .slabel{{font-size:13px;font-weight:600;margin-top:4px}}
+ .ssub{{font-size:11.5px;color:#6b6480}}
+ .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}}
+ .card{{background:#fff;border-radius:18px;padding:20px;box-shadow:0 6px 20px rgba(109,40,217,.08)}}
+ .card h2{{font-size:15px;margin:0 0 4px;color:#4C1D95}} .card .hint{{font-size:12px;color:#6b6480;margin:0 0 14px}}
+ .wide{{grid-column:1/-1}}
+ .insights{{background:linear-gradient(135deg,#6D28D9,#a855f7);color:#fff}}
+ .insights h2{{color:#fff}} .insights ul{{margin:8px 0 0;padding-left:18px;line-height:1.8;font-size:14px}}
+ .row,.row2{{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13px}}
+ .lbl{{width:128px;flex:none}} .val{{width:92px;text-align:right;flex:none;font-weight:600}} small{{color:#6b6480;font-weight:400}}
+ .track{{flex:1;background:#eee8ff;border-radius:8px;height:10px;overflow:hidden}} .fill{{height:100%;border-radius:8px}}
+ .pair{{flex:1;display:flex;flex-direction:column;gap:4px}}
+ .pair .track{{flex:none;width:100%;height:9px}}
+ .donutwrap{{display:flex;align-items:center;gap:22px;flex-wrap:wrap}}
+ .donut{{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;flex:none}}
+ .hole{{width:94px;height:94px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}}
+ .hole b{{font-size:24px;color:#4C1D95}} .hole small{{font-size:11px}}
+ .legend{{display:flex;flex-direction:column;gap:8px;font-size:13px}} .lg{{display:flex;align-items:center;gap:8px}}
+ .lg i{{width:12px;height:12px;border-radius:4px;display:inline-block}} .lg b{{margin-left:6px}}
+ .cols{{display:flex;align-items:flex-end;gap:10px;height:170px}}
+ .col{{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}}
+ .cb{{width:100%;border-radius:8px 8px 0 0;min-height:3px}} .cv{{font-size:12px;font-weight:600;margin-bottom:3px}} .cl{{font-size:11px;color:#6b6480;margin-top:6px;text-align:center}}
+ .key{{display:flex;gap:16px;font-size:12px;color:#6b6480;margin-bottom:6px}} .key i{{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}}
+ .prog{{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}}
+ .prog div{{border-radius:14px;padding:14px 6px}} .prog b{{display:block;font-size:26px}} .prog span{{font-size:12px}}
+ .muted{{color:#6b6480}} .note{{margin-top:18px;font-size:12px;color:#6b6480;text-align:center}}
 </style></head><body>
-<h1>PCOSense Sanjivani — Analytics</h1>
-<p class="sub">Aggregate numbers only. No names or tracking codes are shown here. · <a href="/admin">Full response log</a></p>
+<div class="hero"><h1>PCOSense Sanjivani — Analytics</h1>
+<p>Aggregate numbers only. No names or tracking codes appear here. · <a href="/admin">Full response log</a></p></div>
+<div class="wrap">
 <div class="stats">
- {stat(total, "Screenings")}{stat(unique_people, "Tracked people")}{stat(returning, "Returning users")}
- {stat(f"{(some / total * 100) if total else 0:.0f}%", "Some indicators")}
+ {stat("🧾", total, "Screenings", f"{consented} with consent")}
+ {stat("👥", people, "Tracked people", f"{len(returning)} returning")}
+ {stat("🔍", f"{_pct(some, total):.0f}%", "Some indicators", f"{low} low · {some} some")}
+ {stat("🎂", f"{avg_age:.1f}", "Average age", f"avg BMI {avg_bmi:.1f}")}
 </div>
 <div class="grid">
- <div class="card"><h2>Result bands</h2>{_bar_rows([("Low indicators", low), ("Some indicators", some)], total)}</div>
- <div class="card"><h2>Language</h2>{_bar_rows([("English", lang.get("en", 0)), ("Marathi", lang.get("mr", 0))], total, "#E0489B")}</div>
- <div class="card"><h2>Age groups</h2>{_bar_rows(ages, total)}</div>
- <div class="card"><h2>Most reported symptoms</h2>{_bar_rows(symptoms, total, "#2E9E6B")}</div>
- <div class="card" style="grid-column:1/-1"><h2>Screenings per day (last 14 days)</h2><div class="spark">{spark}</div></div>
+ <div class="card insights wide"><h2>✨ Key insights</h2><ul>{insights_html}</ul></div>
+ <div class="card"><h2>Result bands</h2><p class="hint">How screenings ended up</p>{_donut([("Low indicators", low), ("Some indicators", some)], total, ["#10B981", "#EC4899"])}</div>
+ <div class="card"><h2>Language</h2><p class="hint">Which language users choose</p>{_donut(lang_items, total, PALETTE[:3])}</div>
+ <div class="card"><h2>Age groups</h2><p class="hint">Number of screenings</p>{_columns(age_items, total, "#7C3AED")}</div>
+ <div class="card"><h2>Years since first period</h2><p class="hint">Under 2 yrs: irregular periods are not counted</p>{_columns(ys_items, total, "#EC4899")}</div>
+ <div class="card wide"><h2>Symptom prevalence</h2><p class="hint">Share of all screenings vs share among screenings with “some indicators”</p>
+   <div class="key"><span><i style="background:#7C3AED"></i>All screenings</span><span><i style="background:#EC4899"></i>Flagged “some indicators”</span></div>{prev_html}</div>
+ <div class="card"><h2>Symptoms per screening</h2><p class="hint">How many of the 9 symptom answers were “yes”</p>{_columns(sym_count_items, total, "#10B981")}</div>
+ <div class="card"><h2>Returning users</h2><p class="hint">First vs latest screening of people who came back</p>
+   <div class="prog"><div style="background:#ecfdf5;color:#047857"><b>{better}</b><span>Calmer</span></div>
+   <div style="background:#f3eeff;color:#6D28D9"><b>{same}</b><span>Same</span></div>
+   <div style="background:#fdf2f8;color:#be185d"><b>{more}</b><span>More indicators</span></div></div></div>
 </div>
-<p class="note">Awareness tool data, self-reported. Not a medical statistic.</p>
-</body></html>"""
+<p class="note">Self-reported awareness data. Not a medical statistic.</p>
+</div></body></html>"""
     return HTMLResponse(content=html)
